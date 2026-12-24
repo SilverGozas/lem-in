@@ -19,6 +19,7 @@ package main
 
 type path struct {
 	links []link
+	cost  int
 }
 
 func shortestPath(g *residualGraph) (*path, error) {

@@ -19,9 +19,10 @@ package main
 
 type residualNode struct {
 	node         *node
-	isRestricted bool
-	minCost      int
-	previous     *residualNode
+	entrances    []*residualLink
+	exits        []*residualLink
+	bestCost     int
+	bestPrev     *residualNode
 }
 
 type residualLink struct {
