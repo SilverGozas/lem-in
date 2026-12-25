@@ -69,14 +69,14 @@ func parseColony(desc string) (colony, error) {
 			if !isStart && !isEnd {
 				if line == "##start" {
 					if c.start != nil {
-						return colony{}, fmt.Errorf("There should only be one ##start.")
+						return colony{}, fmt.Errorf(`There should only be one "##start" directive.`)
 					}
 					isStart = true
 					continue
 				}
 				if line == "##end" {
 					if c.end != nil {
-						return colony{}, fmt.Errorf("There should only be one ##end.")
+						return colony{}, fmt.Errorf(`There should only be one "##end" directive.`)
 					}
 					isEnd = true
 					continue
@@ -87,7 +87,7 @@ func parseColony(desc string) (colony, error) {
 				n.idx = len(c.nodes)
 				_, e := c.nodeMap[n.name]
 				if e {
-					return colony{}, fmt.Errorf("Two nodes can't have the same name.")
+					return colony{}, fmt.Errorf("%s", "Two rooms can not have the same name (" + n.name + ").")
 				}
 				c.nodeMap[n.name] = &n
 				c.nodes = append(c.nodes, &n)
@@ -102,31 +102,39 @@ func parseColony(desc string) (colony, error) {
 				continue
 			}
 			if isStart {
-				return colony{}, fmt.Errorf("The ##start line must be followed by a node.")
+				return colony{}, fmt.Errorf("%s", `The line after the "##start" directive is not a valid room (` + line + ").")
 			}
 			if isEnd {
-				return colony{}, fmt.Errorf("The ##end line must be followed by a node.")
+				return colony{}, fmt.Errorf("%s", `The line after the "##end" directive is not a valid room (` + line + ").")
 			}
 			isLink = true
 		}
 		if line == "##start" {
-			return colony{}, fmt.Errorf("The ##start line must be in a node list.")
+			return colony{}, fmt.Errorf(`The "##start" directive must be in the room list.`)
 		}
 		if line == "##end" {
-			return colony{}, fmt.Errorf("The ##end line must be in a node list.")
+			return colony{}, fmt.Errorf(`The "##end" directive must be in the room list.`)
 		}
 
 		fields := strings.Split(line, "-")
 		if len(fields) != 2 {
-			return colony{}, fmt.Errorf(`A link should be two node names separated by a "-".`)
+			return colony{}, fmt.Errorf("%s", `Line "` + line + `" is not a valid link.`)
 		}
 		start, es := c.nodeMap[fields[0]]
 		end, ee := c.nodeMap[fields[1]]
 		if !es {
-			return colony{}, fmt.Errorf("%s", `Invalid link "` + line + `" (no such room: "` + fields[0] + `").`)
+			return colony{}, fmt.Errorf("%s", `Invalid link "` + line + `" (no room named "` + fields[0] + `").`)
 		}
 		if !ee {
-			return colony{}, fmt.Errorf("%s", `Invalid link "` + line + `" (no such room: "` + fields[1] + `").`)
+			return colony{}, fmt.Errorf("%s", `Invalid link "` + line + `" (no room named "` + fields[1] + `").`)
+		}
+		if start == end {
+			return colony{}, fmt.Errorf("%s", `Links may not connect to the same room at both ends (` + line + `).`)
+		}
+		for _, l := range start.links {
+			if (l.nodes[0] == start && l.nodes[1] == end) || (l.nodes[1] == start && l.nodes[0] == end) {
+				return colony{}, fmt.Errorf("%s", `Duplicate links (` + line + `) are not allowed.`)
+			}
 		}
 		l := &link{[2]*node{start, end}, len(c.links)}
 		c.links = append(c.links, l)
