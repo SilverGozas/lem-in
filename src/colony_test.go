@@ -26,28 +26,34 @@ import (
 // For making fake colonies for tests
 func colonyBuilder(nodes []string, links [][2]int, coords [][2]int, nlinks [][]int, start, end int) colony {
 	c := colony{
-		make([]node, len(nodes)),
+		make([]*node, len(nodes)),
 		make(map[string]*node),
-		make([]link, len(links)),
+		make([]*link, len(links)),
 		nil, nil,
 	}
-	c.start = &c.nodes[start]
-	c.end = &c.nodes[end]
+	for i, _ := range c.nodes {
+		c.nodes[i] = &node{}
+	}
+	for i, _ := range c.links {
+		c.links[i] = &link{}
+	}
+	c.start = c.nodes[start]
+	c.end = c.nodes[end]
 	for i, n := range c.nodes {
 		n.idx = i
 		n.name = nodes[i]
 		n.x, n.y = coords[i][0], coords[i][1]
 		n.links = make([]*link, len(nlinks[i]))
 		for li, nl := range nlinks[i] {
-			n.links[li] = &c.links[nl]
+			n.links[li] = c.links[nl]
 		}
 		c.nodes[i] = n
-		c.nodeMap[nodes[i]] = &c.nodes[i]
+		c.nodeMap[nodes[i]] = c.nodes[i]
 	}
 	for i, l := range c.links {
 		l.idx = i
-		l.nodes[0] = &c.nodes[links[i][0]]
-		l.nodes[1] = &c.nodes[links[i][1]]
+		l.nodes[0] = c.nodes[links[i][0]]
+		l.nodes[1] = c.nodes[links[i][1]]
 		c.links[i] = l
 	}
 	return c

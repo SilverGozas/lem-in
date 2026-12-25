@@ -30,9 +30,9 @@ type link struct {
 }
 
 type colony struct {
-	nodes      []node
+	nodes      []*node
 	nodeMap    map[string]*node
-	links      []link
+	links      []*link
 	start, end *node
 }
 
