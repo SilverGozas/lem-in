@@ -24,6 +24,7 @@ import (
 type residualNode struct {
 	node      *node
 	idx       int
+	isFake    bool
 	entrances []*residualLink
 	exits     []*residualLink
 	bestCost  int
@@ -86,6 +87,7 @@ func makeResidualGraph(c *colony, f *flow) (residualGraph, error) {
 					fakeNodes[n.idx] = &residualNode{}
 					fakeNodes[n.idx].node = n
 					fakeNodes[n.idx].idx = len(g.nodes)
+					fakeNodes[n.idx].isFake = true
 					fakeNodes[n.idx].bestCost = math.MaxInt
 					g.nodes = append(g.nodes, fakeNodes[n.idx])
 				}
