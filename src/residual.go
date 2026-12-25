@@ -124,5 +124,5 @@ func makeResidualGraph(c *colony, f *flow) (residualGraph, error) {
 		l.to.entrances = append(l.from.entrances, l)
 	}
 
-	return residualGraph{}, nil
+	return g, nil
 }
