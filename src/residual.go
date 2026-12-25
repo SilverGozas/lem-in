@@ -23,6 +23,7 @@ type residualNode struct {
 	exits     []*residualLink
 	bestCost  int
 	bestPrev  *residualNode
+	bestLink  *residualLink
 }
 
 type residualLink struct {
