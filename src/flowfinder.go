@@ -19,7 +19,7 @@ package main
 
 type flow struct {
 	paths      []path
-	bw         int
+	flow       int
 	saturation int
 }
 

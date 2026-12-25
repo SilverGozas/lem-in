@@ -18,11 +18,11 @@
 package main
 
 type residualNode struct {
-	node         *node
-	entrances    []*residualLink
-	exits        []*residualLink
-	bestCost     int
-	bestPrev     *residualNode
+	node      *node
+	entrances []*residualLink
+	exits     []*residualLink
+	bestCost  int
+	bestPrev  *residualNode
 }
 
 type residualLink struct {
@@ -37,6 +37,6 @@ type residualGraph struct {
 	start, end *residualNode
 }
 
-func generateResidualGraph(c *colony, p []path) (residualGraph, error) {
+func makeResidualGraph(c *colony, p []path) (residualGraph, error) {
 	return residualGraph{}, nil
 }
