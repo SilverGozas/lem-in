@@ -17,6 +17,10 @@
 
 package main
 
+import (
+	"math"
+)
+
 type residualNode struct {
 	node      *node
 	entrances []*residualLink
@@ -33,11 +37,92 @@ type residualLink struct {
 }
 
 type residualGraph struct {
-	nodes      []residualNode
-	links      []residualLink
+	nodes      []*residualNode
+	links      []*residualLink
 	start, end *residualNode
 }
 
-func makeResidualGraph(c *colony, p []path) (residualGraph, error) {
+func makeResidualGraph(c *colony, f *flow) (residualGraph, error) {
+	g := residualGraph{
+		make([]*residualNode, len(c.nodes)),
+		[]*residualLink{},
+		nil, nil,
+	}
+
+	for i, n := range c.nodes {
+		g.nodes[i] = &residualNode{}
+		g.nodes[i].node = n
+		g.nodes[i].bestCost = math.MaxInt
+		if n == c.start {
+			g.nodes[i].bestCost = 0
+			g.start = g.nodes[i]
+		}
+		if n == c.end {
+			g.end = g.nodes[i]
+		}
+	}
+
+	isUsedNodes := make([]bool, len(c.nodes))
+	isUsedLinks := make([]bool, len(c.links))
+	goesBackLinks := make([]bool, len(c.links))
+	fakeNodes := make([]*residualNode, len(c.nodes))
+
+	for _, p := range f.paths {
+		prev := c.start
+		for _, l := range p.links {
+			if l.nodes[1] == prev {
+				goesBackLinks[l.idx] = true
+				prev = l.nodes[0]
+			} else {
+				prev = l.nodes[1]
+			}
+			isUsedLinks[l.idx] = true
+			for _, n := range l.nodes {
+				isUsedNodes[n.idx] = true
+				if n == c.start || n == c.end || fakeNodes[n.idx] != nil {
+					fakeNodes[n.idx] = &residualNode{}
+					fakeNodes[n.idx].node = n
+					fakeNodes[n.idx].bestCost = math.MaxInt
+					g.nodes = append(g.nodes, fakeNodes[n.idx])
+				}
+			}
+		}
+	}
+
+	for _, l := range c.links {
+		if isUsedLinks[l.idx] {
+			if goesBackLinks[l.idx] {
+				g.links = append(g.links, &residualLink{l, g.nodes[l.nodes[0].idx], g.nodes[l.nodes[1].idx], -1})
+				g.links = append(g.links, &residualLink{l, fakeNodes[l.nodes[0].idx], g.nodes[l.nodes[1].idx], -1})
+			} else {
+				g.links = append(g.links, &residualLink{l, g.nodes[l.nodes[1].idx], g.nodes[l.nodes[0].idx], -1})
+				g.links = append(g.links, &residualLink{l, fakeNodes[l.nodes[1].idx], g.nodes[l.nodes[0].idx], -1})
+			}
+			continue
+		}
+		if isUsedNodes[l.nodes[0].idx] && isUsedNodes[l.nodes[1].idx] {
+			g.links = append(g.links, &residualLink{l, g.nodes[l.nodes[0].idx], fakeNodes[l.nodes[1].idx], 1})
+			g.links = append(g.links, &residualLink{l, g.nodes[l.nodes[1].idx], fakeNodes[l.nodes[0].idx], 1})
+			continue
+		}
+		if isUsedNodes[l.nodes[0].idx] {
+			g.links = append(g.links, &residualLink{l, g.nodes[l.nodes[0].idx], g.nodes[l.nodes[1].idx], 1})
+			g.links = append(g.links, &residualLink{l, g.nodes[l.nodes[1].idx], fakeNodes[l.nodes[0].idx], 1})
+			continue
+		}
+		if isUsedNodes[l.nodes[1].idx] {
+			g.links = append(g.links, &residualLink{l, g.nodes[l.nodes[0].idx], fakeNodes[l.nodes[1].idx], 1})
+			g.links = append(g.links, &residualLink{l, g.nodes[l.nodes[1].idx], g.nodes[l.nodes[0].idx], 1})
+			continue
+		}
+		g.links = append(g.links, &residualLink{l, g.nodes[l.nodes[0].idx], g.nodes[l.nodes[1].idx], 1})
+		g.links = append(g.links, &residualLink{l, g.nodes[l.nodes[1].idx], g.nodes[l.nodes[0].idx], 1})
+	}
+
+	for _, l := range g.links {
+		l.from.exits = append(l.from.exits, l)
+		l.to.entrances = append(l.from.entrances, l)
+	}
+
 	return residualGraph{}, nil
 }
