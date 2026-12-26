@@ -69,7 +69,27 @@ func pathsToFlow(c *colony, paths []path) (flow, error) {
 }
 
 func findEveryBestFlow(c *colony) ([]flow, error) {
-	return []flow{}, nil
+	flowarray := []flow{}
+	currflow := flow{}
+	for {
+		resgraph, err := makeResidualGraph(c, &currflow)
+		if err == nil {
+			return []flow{}, err
+		}
+		bestpath, e := shortestPath(&resgraph)
+		if e == nil {
+			return []flow{}, e
+		}
+		if bestpath == nil {
+			break
+		}
+		currflow, e = pathsToFlow(c, append(currflow.paths, *bestpath))
+		if e == nil {
+			return []flow{}, e
+		}
+		flowarray = append(flowarray, currflow)
+	}
+	return flowarray, nil
 }
 
 func calculateTurnsForFlow(p *flow, ants int) (int, error) {
