@@ -23,9 +23,49 @@ type flow struct {
 	saturation int
 }
 
-func pathsToFlow([]path) (flow, error) {
+func pathsToFlow(c *colony, paths []path) (flow, error) {
 	// Clean paths before adding them to flow (deduplication)
-	return flow{}, nil
+	counter := make([]int, len(c.links))
+	for _, p := range paths {
+		prev := c.start
+		for _, l := range p.links {
+			if prev == l.nodes[0] {
+				counter[l.idx]++
+				prev = l.nodes[1]
+			} else {
+				counter[l.idx]--
+				prev = l.nodes[0]
+			}
+		}
+	}
+	flow := flow{}
+	for _, l := range c.start.links {
+		var next *node
+		if counter[l.idx] != 0 {
+			path := path{}
+			for {
+				path.links = append(path.links, l)
+				path.cost++
+				if counter[l.idx] > 0 {
+					next = l.nodes[1]
+				} else {
+					next = l.nodes[0]
+				}
+				counter[l.idx] = 0
+				if next == c.end {
+					break
+				}
+				for _, n := range next.links {
+					if counter[n.idx] != 0 {
+						l = n
+					}
+				}
+			}
+			flow.paths = append(flow.paths, path)
+			flow.saturation += path.cost
+		}
+	}
+	return flow, nil
 }
 
 func findEveryBestFlow(c *colony) ([]flow, error) {
