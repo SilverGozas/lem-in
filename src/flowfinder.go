@@ -93,9 +93,29 @@ func findEveryBestFlow(c *colony) ([]flow, error) {
 }
 
 func calculateTurnsForFlow(p *flow, ants int) (int, error) {
-	return 0, nil
+	ants += p.saturation
+	if ants%p.flow == 0 {
+		return ants / p.flow, nil
+	} else {
+		return (ants / p.flow) + 1, nil
+	}
 }
 
 func pickBestFlow(p *[]flow, ants int) (*flow, error) {
-	return nil, nil
+	bestflow := (*p)[0]
+	bestturn, e := calculateTurnsForFlow(&(*p)[0], ants)
+	if e == nil {
+		return nil, e
+	}
+	for _, r := range *p {
+		turn, e := calculateTurnsForFlow(&r, ants)
+		if e == nil {
+			return nil, e
+		}
+		if turn < bestturn {
+			bestturn = turn
+			bestflow = r
+		}
+	}
+	return &bestflow, nil
 }
