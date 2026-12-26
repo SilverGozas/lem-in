@@ -18,7 +18,7 @@
 package main
 
 type path struct {
-	links []link
+	links []*link
 	cost  int
 }
 
