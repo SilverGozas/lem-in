@@ -17,19 +17,12 @@
 
 package main
 
-import (
-	"math"
-)
-
 type residualNode struct {
 	node      *node
 	idx       int
 	isFake    bool
 	entrances []*residualLink
 	exits     []*residualLink
-	bestCost  int
-	bestPrev  *residualNode
-	bestLink  *residualLink
 }
 
 type residualLink struct {
@@ -56,9 +49,7 @@ func makeResidualGraph(c *colony, f *flow) (residualGraph, error) {
 		g.nodes[i] = &residualNode{}
 		g.nodes[i].node = n
 		g.nodes[i].idx = i
-		g.nodes[i].bestCost = math.MaxInt
 		if n == c.start {
-			g.nodes[i].bestCost = 0
 			g.start = g.nodes[i]
 		}
 		if n == c.end {
@@ -66,7 +57,6 @@ func makeResidualGraph(c *colony, f *flow) (residualGraph, error) {
 		}
 	}
 
-	isUsedNodes := make([]bool, len(c.nodes))
 	isUsedLinks := make([]bool, len(c.links))
 	goesBackLinks := make([]bool, len(c.links))
 	fakeNodes := make([]*residualNode, len(c.nodes))
@@ -82,18 +72,13 @@ func makeResidualGraph(c *colony, f *flow) (residualGraph, error) {
 			}
 			isUsedLinks[l.idx] = true
 			for _, n := range l.nodes {
-				if isUsedNodes[n.idx] {
-					continue
-				}
-				isUsedNodes[n.idx] = true
-				if n == c.start || n == c.end {
+				if fakeNodes[n.idx] != nil || n == c.start || n == c.end {
 					continue
 				}
 				fakeNodes[n.idx] = &residualNode{}
 				fakeNodes[n.idx].node = n
 				fakeNodes[n.idx].idx = len(g.nodes)
 				fakeNodes[n.idx].isFake = true
-				fakeNodes[n.idx].bestCost = math.MaxInt
 				g.nodes = append(g.nodes, fakeNodes[n.idx])
 			}
 		}
