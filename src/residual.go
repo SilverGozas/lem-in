@@ -82,52 +82,59 @@ func makeResidualGraph(c *colony, f *flow) (residualGraph, error) {
 			}
 			isUsedLinks[l.idx] = true
 			for _, n := range l.nodes {
-				isUsedNodes[n.idx] = true
-				if n == c.start || n == c.end || fakeNodes[n.idx] != nil {
-					fakeNodes[n.idx] = &residualNode{}
-					fakeNodes[n.idx].node = n
-					fakeNodes[n.idx].idx = len(g.nodes)
-					fakeNodes[n.idx].isFake = true
-					fakeNodes[n.idx].bestCost = math.MaxInt
-					g.nodes = append(g.nodes, fakeNodes[n.idx])
+				if isUsedNodes[n.idx] {
+					continue
 				}
+				isUsedNodes[n.idx] = true
+				if n == c.start || n == c.end {
+					continue
+				}
+				fakeNodes[n.idx] = &residualNode{}
+				fakeNodes[n.idx].node = n
+				fakeNodes[n.idx].idx = len(g.nodes)
+				fakeNodes[n.idx].isFake = true
+				fakeNodes[n.idx].bestCost = math.MaxInt
+				g.nodes = append(g.nodes, fakeNodes[n.idx])
 			}
 		}
 	}
 
 	for _, l := range c.links {
+		// We reverse used paths, so reverse from the get go
+		from, fakeFrom := g.nodes[l.nodes[1].idx], fakeNodes[l.nodes[1].idx]
+		to, fakeTo := g.nodes[l.nodes[0].idx], fakeNodes[l.nodes[0].idx]
+		if goesBackLinks[l.idx] {
+			// If used link goes backwards, reverse back
+			from, fakeFrom, to, fakeTo = to, fakeTo, from, fakeFrom
+		}
 		if isUsedLinks[l.idx] {
-			if goesBackLinks[l.idx] {
-				g.links = append(g.links, &residualLink{l, len(g.links), g.nodes[l.nodes[0].idx], g.nodes[l.nodes[1].idx], -1})
-				g.links = append(g.links, &residualLink{l, len(g.links), fakeNodes[l.nodes[0].idx], g.nodes[l.nodes[1].idx], -1})
-			} else {
-				g.links = append(g.links, &residualLink{l, len(g.links), g.nodes[l.nodes[1].idx], g.nodes[l.nodes[0].idx], -1})
-				g.links = append(g.links, &residualLink{l, len(g.links), fakeNodes[l.nodes[1].idx], g.nodes[l.nodes[0].idx], -1})
+			// Both real and fake nodes may exit via a used link
+			// Only real nodes can be arrived to via a used link
+			g.links = append(g.links, &residualLink{l, len(g.links), from, to, -1})
+			if fakeFrom != nil {
+				g.links = append(g.links, &residualLink{l, len(g.links), fakeFrom, to, -1})
 			}
-			continue
+		} else {
+			// Only real nodes may exit via an unused link
+			// Fake nodes may be arrived to via an unused link
+			// Real nodes may be arrived to via an unused link
+			//   only when there are no fake counterparts to them
+			if fakeTo != nil {
+				g.links = append(g.links, &residualLink{l, len(g.links), from, fakeTo, 1})
+			} else {
+				g.links = append(g.links, &residualLink{l, len(g.links), from, to, 1})
+			}
+			if fakeFrom != nil {
+				g.links = append(g.links, &residualLink{l, len(g.links), to, fakeFrom, 1})
+			} else {
+				g.links = append(g.links, &residualLink{l, len(g.links), to, from, 1})
+			}
 		}
-		if isUsedNodes[l.nodes[0].idx] && isUsedNodes[l.nodes[1].idx] {
-			g.links = append(g.links, &residualLink{l, len(g.links), g.nodes[l.nodes[0].idx], fakeNodes[l.nodes[1].idx], 1})
-			g.links = append(g.links, &residualLink{l, len(g.links), g.nodes[l.nodes[1].idx], fakeNodes[l.nodes[0].idx], 1})
-			continue
-		}
-		if isUsedNodes[l.nodes[0].idx] {
-			g.links = append(g.links, &residualLink{l, len(g.links), g.nodes[l.nodes[0].idx], g.nodes[l.nodes[1].idx], 1})
-			g.links = append(g.links, &residualLink{l, len(g.links), g.nodes[l.nodes[1].idx], fakeNodes[l.nodes[0].idx], 1})
-			continue
-		}
-		if isUsedNodes[l.nodes[1].idx] {
-			g.links = append(g.links, &residualLink{l, len(g.links), g.nodes[l.nodes[0].idx], fakeNodes[l.nodes[1].idx], 1})
-			g.links = append(g.links, &residualLink{l, len(g.links), g.nodes[l.nodes[1].idx], g.nodes[l.nodes[0].idx], 1})
-			continue
-		}
-		g.links = append(g.links, &residualLink{l, len(g.links), g.nodes[l.nodes[0].idx], g.nodes[l.nodes[1].idx], 1})
-		g.links = append(g.links, &residualLink{l, len(g.links), g.nodes[l.nodes[1].idx], g.nodes[l.nodes[0].idx], 1})
 	}
 
 	for _, l := range g.links {
 		l.from.exits = append(l.from.exits, l)
-		l.to.entrances = append(l.from.entrances, l)
+		l.to.entrances = append(l.to.entrances, l)
 	}
 
 	return g, nil
