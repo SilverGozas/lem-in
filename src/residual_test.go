@@ -28,7 +28,8 @@ type linkDesc struct {
 
 func verifyResidual(g *residualGraph, links []linkDesc) error {
 	linkPresent := make([]bool, len(links))
-	outer: for _, l := range g.links {
+outer:
+	for _, l := range g.links {
 		from := l.from.node.idx
 		to := l.to.node.idx
 		if l.from.isFake {
@@ -80,16 +81,16 @@ func runResidual(links [][2]int, start, end int, paths [][]int) (residualGraph, 
 			}
 		}
 	}
-	nlinks := make([][]int, max + 1)
+	nlinks := make([][]int, max+1)
 	for i, l := range links {
 		for _, n := range l {
 			nlinks[n] = append(nlinks[n], i)
 		}
 	}
 	c := colonyBuilder(
-		make([]string, max + 1),
+		make([]string, max+1),
 		links,
-		make([][2]int, max + 1),
+		make([][2]int, max+1),
 		nlinks,
 		start, end,
 	)
@@ -99,11 +100,11 @@ func runResidual(links [][2]int, start, end int, paths [][]int) (residualGraph, 
 
 func TestMakeResidual(t *testing.T) {
 	tests := []struct {
-		links [][2]int;
-		start, end int;
-		paths [][]int;
-		res []linkDesc;
-	} {
+		links      [][2]int
+		start, end int
+		paths      [][]int
+		res        []linkDesc
+	}{
 		{
 			[][2]int{{1, 2}, {2, 4}, {4, 6}, {6, 8}, {1, 3}, {3, 5}, {5, 7}, {7, 8}, {3, 6}},
 			1, 8,
