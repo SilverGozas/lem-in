@@ -72,7 +72,7 @@ func flowBuilder(c *colony, paths [][]int) flow {
 	return f
 }
 
-func runResidual(links [][2]int, start, end int, paths [][]int) (residualGraph, error) {
+func simpleColony(links [][2]int, start, end int) colony {
 	max := 0
 	for _, l := range links {
 		for _, n := range l {
@@ -87,13 +87,17 @@ func runResidual(links [][2]int, start, end int, paths [][]int) (residualGraph, 
 			nlinks[n] = append(nlinks[n], i)
 		}
 	}
-	c := colonyBuilder(
+	return colonyBuilder(
 		make([]string, max+1),
 		links,
 		make([][2]int, max+1),
 		nlinks,
 		start, end,
 	)
+}
+
+func runResidual(links [][2]int, start, end int, paths [][]int) (residualGraph, error) {
+	c := simpleColony(links, start, end)
 	f := flowBuilder(&c, paths)
 	return makeResidualGraph(&c, &f)
 }
