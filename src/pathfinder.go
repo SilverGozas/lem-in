@@ -27,24 +27,28 @@ type path struct {
 }
 
 func shortestPath(g *residualGraph) (*path, error) {
-	state := make([]struct{cost int; link *residualLink; lastChange int}, len(g.nodes))
+	state := make([]struct {
+		cost       int
+		link       *residualLink
+		lastChange int
+	}, len(g.nodes))
 
-	queue := make(chan *residualNode, len(g.links) * 2 + 1);
+	queue := make(chan *residualNode, len(g.links)*2+1)
 	queue <- g.start
 
-	for iter := 1; iter <= len(g.links) + 1; iter++ {
+	for iter := 1; iter <= len(g.links)+1; iter++ {
 		queue <- nil
-		node := <- queue
+		node := <-queue
 		if node == nil {
 			break
 		}
-		for ; node != nil; node = <- queue {
+		for ; node != nil; node = <-queue {
 			if state[node.idx].lastChange == iter {
 				continue
 			}
 			state[node.idx].lastChange = iter
 			for _, l := range node.exits {
-				if state[l.to.idx].cost > state[node.idx].cost + l.cost || state[l.to.idx].link == nil {
+				if state[l.to.idx].cost > state[node.idx].cost+l.cost || state[l.to.idx].link == nil {
 					state[l.to.idx].cost = state[node.idx].cost + l.cost
 					state[l.to.idx].link = l
 					queue <- l.to
@@ -53,9 +57,14 @@ func shortestPath(g *residualGraph) (*path, error) {
 		}
 	}
 	queue <- nil
-	node := <- queue
+	node := <-queue
 	if node != nil {
-		return nil, fmt.Errorf("Detected a negative cycle.")
+		return nil, fmt.Errorf("Negative cycle detected.")
+	}
+
+	if state[g.end.idx].link == nil {
+		// No path to the end
+		return nil, nil
 	}
 
 	residualPath := []*residualLink{}
