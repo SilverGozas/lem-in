@@ -4,7 +4,7 @@
 //
 // This program is free software: you can redistribute it and/or modify
 // it under the terms of the GNU Affero General Public License as published by
-// the Free Software Foundation, either version 3 of the License, or
+// the Free Software Foundation, either version 3 of the License, ori
 // (at your option) any later version.
 //
 // This program is distributed in the hope that it will be useful,
@@ -17,5 +17,82 @@
 
 package main
 
+import (
+	"fmt"
+	"os"
+	"io"
+	"strings"
+	"strconv"
+)
+
+func generateColonyMovements(colString string, ants int) (string, error) {
+	c, e := parseColony(colString)
+	if e != nil {
+		return "", e
+	}
+	f, e := findBestFlow(&c)
+	if e != nil {
+		return "", e
+	}
+	t, e := generateTurns(&c, &f, ants)
+	if e != nil {
+		return "", e
+	}
+	return formatTurns(&t)
+}
+
+func getInput(args []string) (string, error) {
+	var e error
+	f := os.Stdin
+	if len(args) > 0 {
+		f, e = os.Open(args[0])
+	}
+	if e != nil {
+		return "", e
+	}
+	input, e := io.ReadAll(f)
+	if e != nil {
+		return "", e
+	}
+	return string(input), nil
+}
+
+func parseInput(input string) (string, int, error) {
+	fields := strings.SplitN(input, "\n", 2)
+	if len(fields) != 2 {
+		return "", 0, fmt.Errorf("Expected number of ants followed by colony description.")
+	}
+	ants, e := strconv.Atoi(fields[0])
+	if e != nil {
+		return "", 0, e
+	}
+	if ants < 1 {
+		return "", 0, fmt.Errorf("The amount of ants must be a positive non-zero integer.")
+	}
+	return fields[1], ants, nil
+}
+
+func runLemIn(args []string) (string, error) {
+	input, e := getInput(args)
+	if e != nil {
+		return "", e
+	}
+	colString, ants, e := parseInput(input)
+	if e != nil {
+		return "", e
+	}
+	movements, e := generateColonyMovements(colString, ants)
+	if e != nil {
+		return "", e
+	}
+	return input + "\n" + movements, nil
+}
+
 func main() {
+	res, e := runLemIn(os.Args[1:])
+	if e != nil {
+		fmt.Println("ERROR: invalid data format: " + e.Error())
+		os.Exit(1)
+	}
+	fmt.Println(res)
 }
