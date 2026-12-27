@@ -57,21 +57,6 @@ outer:
 	return nil
 }
 
-func flowBuilder(c *colony, paths [][]int) flow {
-	f := flow{}
-	f.flow = len(paths)
-	for _, p := range paths {
-		f.saturation += len(p)
-		pp := path{}
-		for _, l := range p {
-			pp.links = append(pp.links, c.links[l])
-			pp.cost++
-		}
-		f.paths = append(f.paths, pp)
-	}
-	return f
-}
-
 func simpleColony(links [][2]int, start, end int) colony {
 	max := 0
 	for _, l := range links {
@@ -98,7 +83,7 @@ func simpleColony(links [][2]int, start, end int) colony {
 
 func runResidual(links [][2]int, start, end int, paths [][]int) (residualGraph, error) {
 	c := simpleColony(links, start, end)
-	f := flowBuilder(&c, paths)
+	f := simpleFlowBuilder(&c, paths)
 	return makeResidualGraph(&c, &f)
 }
 
