@@ -67,7 +67,7 @@ func parseInput(input string) (string, int, error) {
 	}
 	ants, e := strconv.Atoi(fields[0])
 	if e != nil {
-		return "", 0, e
+		return "", 0, fmt.Errorf("The first line must only contain the number of ants.")
 	}
 	if ants < 1 {
 		return "", 0, fmt.Errorf("The amount of ants must be a positive non-zero integer.")
