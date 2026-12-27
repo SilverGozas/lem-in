@@ -63,6 +63,7 @@ func pathsToFlow(c *colony, paths []path) (flow, error) {
 			}
 			flow.paths = append(flow.paths, path)
 			flow.saturation += path.cost
+			flow.flow++
 		}
 	}
 	return flow, nil
