@@ -29,6 +29,9 @@ type move struct {
 type allMoves [][]move
 
 func generateTurns(c *colony, f *flow, ants int) (allMoves, error) {
+	if f.flow == 0 {
+		return allMoves{}, fmt.Errorf("No available path from the start to the end.")
+	}
 	turns := allMoves{}
 	ant := 0
 turns:

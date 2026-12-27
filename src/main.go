@@ -34,6 +34,9 @@ func generateColonyMovements(colString string, ants int) (string, error) {
 	if e != nil {
 		return "", e
 	}
+	if f.flow == 0 {
+		return "", fmt.Errorf("No available path from the start to the end.")
+	}
 	t, e := generateTurns(&c, &f, ants)
 	if e != nil {
 		return "", e
