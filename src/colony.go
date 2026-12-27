@@ -61,6 +61,10 @@ func parseColony(desc string) (colony, error) {
 
 	var isStart, isEnd, isLink bool
 	for _, line := range strings.Split(desc, "\n") {
+		if len(line) == 0 {
+			// Treat empty lines as comments
+			continue
+		}
 		if []rune(line)[0] == '#' && line != "##start" && line != "##end" {
 			// Found comment line, skip
 			continue
