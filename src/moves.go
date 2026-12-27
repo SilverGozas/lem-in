@@ -39,7 +39,7 @@ turns:
 		turns = append(turns, []move{})
 		for _, p := range f.paths {
 			pTurn := turn - p.cost
-			if pTurn + 1 < 0 {
+			if pTurn+1 < 0 {
 				continue
 			}
 			lastNeg := false
@@ -122,9 +122,9 @@ func formatTurns(turns *allMoves) (string, error) {
 				tString += " "
 			}
 			if m.forward {
-				tString += fmt.Sprintf("L%d-%s", m.ant + 1, m.link.nodes[1].name)
+				tString += fmt.Sprintf("L%d-%s", m.ant+1, m.link.nodes[1].name)
 			} else {
-				tString += fmt.Sprintf("L%d-%s", m.ant + 1, m.link.nodes[0].name)
+				tString += fmt.Sprintf("L%d-%s", m.ant+1, m.link.nodes[0].name)
 			}
 		}
 		if res != "" {

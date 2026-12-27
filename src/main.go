@@ -19,10 +19,10 @@ package main
 
 import (
 	"fmt"
-	"os"
 	"io"
-	"strings"
+	"os"
 	"strconv"
+	"strings"
 )
 
 func generateColonyMovements(colString string, ants int) (string, error) {

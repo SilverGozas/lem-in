@@ -108,7 +108,7 @@ func TestFindFlows(t *testing.T) {
 	tests := []struct {
 		links      [][2]int
 		start, end int
-		flow      [][]int
+		flow       [][]int
 	}{
 		{
 			[][2]int{{1, 2}, {2, 4}, {4, 6}, {6, 8}, {1, 3}, {3, 5}, {5, 7}, {7, 8}, {3, 6}},
