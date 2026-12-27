@@ -97,3 +97,36 @@ func TestPathsToFlow(t *testing.T) {
 		}
 	}
 }
+
+func TestFindFlows(t *testing.T) {
+	tests := []struct {
+		links      [][2]int
+		start, end int
+		flows       [][][]int
+	}{
+		{
+			[][2]int{{1, 2}, {2, 4}, {4, 6}, {6, 8}, {1, 3}, {3, 5}, {5, 7}, {7, 8}, {3, 6}},
+			1, 8,
+			[][][]int{{{4, 8, 3}}, {{0, 1, 2, 3}, {4, 5, 6, 7}}},
+		},
+	}
+
+	for _, test := range tests {
+		c := simpleColony(test.links, test.start, test.end)
+		f, e := findEveryBestFlow(&c)
+		if e != nil {
+			t.Error(e.Error())
+			continue
+		}
+		if len(f) != len(test.flows) {
+			t.Errorf("Flow amounts don't match, expected \"%d\", got \"%d\"", len(test.flows), len(f))
+		}
+		for i, ff := range f {
+			cf := simpleFlowBuilder(&c, test.flows[i])
+			comp := flowCompare(&ff, &cf)
+			if comp != nil {
+				t.Error(comp.Error())
+			}
+		}
+	}
+}
