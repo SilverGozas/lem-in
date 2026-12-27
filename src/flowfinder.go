@@ -23,7 +23,7 @@ type flow struct {
 	saturation int
 }
 
-func pathsToFlow(c *colony, paths []path) (flow, error) {
+func cleanFlow(c *colony, paths []path) (flow, error) {
 	// Clean paths before adding them to flow (deduplication)
 	counter := make([]int, len(c.links))
 	for _, p := range paths {
@@ -45,6 +45,7 @@ func pathsToFlow(c *colony, paths []path) (flow, error) {
 			path := path{}
 			for {
 				path.links = append(path.links, l)
+				path.costs = append(path.costs, 1)
 				path.cost++
 				if counter[l.idx] > 0 {
 					next = l.nodes[1]
@@ -69,28 +70,29 @@ func pathsToFlow(c *colony, paths []path) (flow, error) {
 	return flow, nil
 }
 
-func findEveryBestFlow(c *colony) ([]flow, error) {
-	flowarray := []flow{}
-	currflow := flow{}
+func findBestFlow(c *colony) (flow, error) {
+	bestFlow := flow{}
 	for {
-		resgraph, e := makeResidualGraph(c, &currflow)
+		cleanFlow, e := cleanFlow(c, bestFlow.paths)
 		if e != nil {
-			return []flow{}, e
+			return flow{}, e
 		}
-		bestpath, e := shortestPath(&resgraph)
+		residual, e := makeResidualGraph(c, &cleanFlow)
 		if e != nil {
-			return []flow{}, e
+			return flow{}, e
 		}
-		if bestpath == nil {
+		shortestPath, e := shortestPath(&residual)
+		if e != nil {
+			return flow{}, e
+		}
+		if shortestPath == nil {
 			break
 		}
-		currflow, e = pathsToFlow(c, append(currflow.paths, *bestpath))
-		if e != nil {
-			return []flow{}, e
-		}
-		flowarray = append(flowarray, currflow)
+		bestFlow.paths = append(bestFlow.paths, *shortestPath)
+		bestFlow.flow++
+		bestFlow.saturation += shortestPath.cost
 	}
-	return flowarray, nil
+	return bestFlow, nil
 }
 
 func calculateTurnsForFlow(p *flow, ants int) (int, error) {

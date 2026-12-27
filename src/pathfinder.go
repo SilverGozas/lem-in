@@ -23,6 +23,7 @@ import (
 
 type path struct {
 	links []*link
+	costs []int
 	cost  int
 }
 
@@ -77,6 +78,7 @@ func shortestPath(g *residualGraph) (*path, error) {
 	path := path{}
 	for idx := len(residualPath) - 1; idx >= 0; idx-- {
 		path.links = append(path.links, residualPath[idx].link)
+		path.costs = append(path.costs, residualPath[idx].cost)
 		path.cost += residualPath[idx].cost
 	}
 
