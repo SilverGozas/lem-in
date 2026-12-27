@@ -32,6 +32,9 @@ func generateTurns(c *colony, f *flow, ants int) (allMoves, error) {
 	if f.flow == 0 {
 		return allMoves{}, fmt.Errorf("No available path from the start to the end.")
 	}
+	if ants <= 0 {
+		return allMoves{}, fmt.Errorf("The amount of ants must be a positive integer.")
+	}
 	turns := allMoves{}
 	ant := 0
 turns:
