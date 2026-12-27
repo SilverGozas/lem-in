@@ -73,19 +73,19 @@ func findEveryBestFlow(c *colony) ([]flow, error) {
 	flowarray := []flow{}
 	currflow := flow{}
 	for {
-		resgraph, err := makeResidualGraph(c, &currflow)
-		if err == nil {
-			return []flow{}, err
+		resgraph, e := makeResidualGraph(c, &currflow)
+		if e != nil {
+			return []flow{}, e
 		}
 		bestpath, e := shortestPath(&resgraph)
-		if e == nil {
+		if e != nil {
 			return []flow{}, e
 		}
 		if bestpath == nil {
 			break
 		}
 		currflow, e = pathsToFlow(c, append(currflow.paths, *bestpath))
-		if e == nil {
+		if e != nil {
 			return []flow{}, e
 		}
 		flowarray = append(flowarray, currflow)
