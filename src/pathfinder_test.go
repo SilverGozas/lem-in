@@ -96,6 +96,13 @@ func TestFindPath(t *testing.T) {
 			[]int{},
 			"Negative cycle detected.",
 		},
+		{ // Regression test: Empty links may interfere with channel size, leading to deadlock
+			[][2]int{{1, 2}, {1, 3}, {2, 4}, {3, 4}},
+			1, 4,
+			[]linkDesc{},
+			[]int{},
+			"",
+		},
 	}
 
 	for _, test := range tests {

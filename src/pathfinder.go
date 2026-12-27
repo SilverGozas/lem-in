@@ -34,7 +34,7 @@ func shortestPath(g *residualGraph) (*path, error) {
 		lastChange int
 	}, len(g.nodes))
 
-	queue := make(chan *residualNode, len(g.links)*2+1)
+	queue := make(chan *residualNode, len(g.links)*2+2)
 	queue <- g.start
 
 	for iter := 1; iter <= len(g.links)+1; iter++ {
